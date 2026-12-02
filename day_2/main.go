@@ -13,12 +13,12 @@ func main() {
 	}
 
 	instructions := []int{1}
-	roybiv := "roygbv"
+	roygbv := "roygbv"
 
 	for i := range input {
 		r := rune(input[i])
-		if strings.ContainsRune(roybiv, r) {
-			instructions = append(instructions, strings.IndexRune(roybiv, r)+1)
+		if strings.ContainsRune(roygbv, r) {
+			instructions = append(instructions, strings.IndexRune(roygbv, r)+1)
 		}
 	}
 
@@ -35,4 +35,5 @@ func main() {
 
 	fmt.Println("Part1:", total_steps)
 
+	fmt.Println("Part2:", (len(instructions)*6)-11)
 }

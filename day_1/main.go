@@ -37,13 +37,16 @@ func find_min(m map[int]int, exclude []int) int {
 }
 
 func main() {
-	file, ferr := os.Open("input.txt")
+	file, ferr := os.Open("./d1input.txt")
 	if ferr != nil {
 		panic(ferr)
 	}
 
 	scanner := bufio.NewScanner(file)
 
+	if scanner.Err() != nil {
+		panic(scanner.Err())
+	}
 	num_freq := make(map[int]int)
 
 	for scanner.Scan() {
