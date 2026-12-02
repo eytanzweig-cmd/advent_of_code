@@ -33,6 +33,6 @@ func main() {
 		}
 	}
 
-	fmt.Println(total_steps)
+	fmt.Println("Part1:", total_steps)
 
 }
