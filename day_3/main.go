@@ -49,6 +49,10 @@ func count_all_squares(forest [][]bool) int {
 
 	count_squares := 0
 
+	// Method - check from the top left corner of the grid. For every cell containing a tree (#), see if it's the top left
+	// corner of a square. The top left corner being defined as the leftmost corner in the topmost row of the square.
+	// Note that a cell may be the top left corner of multiple squares.
+
 	for y := 0; y < (max_rows - 1); y++ {
 		for x := 0; x < (max_cols - 1); x++ {
 			if !forest[y][x] {
@@ -67,10 +71,14 @@ func count_all_squares(forest [][]bool) int {
 					}
 
 					// Ok, we found a pair of trees. Is there a square?
+					// Note that the two points we found are (x,y) and (xx,yy), and they always form the top edge of the
+					// square (which potentially is its top-right edge if the square was rotated). We need the two points
+					// on the bottom left edge.
 
 					edge_x_delta := xx - x
 					edge_y_delta := yy - y
 
+					// Don't look outside the grid (split into multiple checks for readability)
 					if y+edge_x_delta >= max_rows || x-edge_y_delta >= max_cols {
 						continue
 					}
@@ -87,8 +95,8 @@ func count_all_squares(forest [][]bool) int {
 						continue
 					}
 
+					// Check the two cells that would form the bottom left edge
 					if forest[y+edge_x_delta][x-edge_y_delta] && forest[yy+edge_x_delta][xx-edge_y_delta] {
-						//fmt.Println(y+1, x+1, ";", yy+1, xx+1, ";", y+edge_x_delta+1, x-edge_y_delta+1, ";", yy+edge_x_delta+1, xx-edge_y_delta+1)
 						count_squares += 1
 					}
 				}
