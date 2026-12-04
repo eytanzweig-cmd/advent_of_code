@@ -20,7 +20,7 @@ func find_min_instructions(label string) int {
 		bad := false
 
 		for letter := 0; letter < test_length; letter++ {
-			char := labelArray[letter]
+			char := label[letter]
 
 			for rep := 0; rep < (len(labelArray) / test_length); rep++ {
 				check_char := labelArray[letter+(test_length*rep)]
