@@ -30,7 +30,11 @@ func find_min_instructions(label string) int {
 				}
 				if check_char != "?" && check_char != char {
 					bad = true
+					break
 				}
+			}
+			if bad {
+				break
 			}
 		}
 		if !bad {
