@@ -10,11 +10,6 @@ import (
 func find_min_instructions(label string) int {
 	labelArray := strings.Split(label, "")
 
-	// Add some padding
-	for range label {
-		labelArray = append(labelArray, "?")
-	}
-
 	for test_length := 1; test_length < len(label); test_length++ {
 
 		bad := false
@@ -22,7 +17,11 @@ func find_min_instructions(label string) int {
 		for letter := 0; letter < test_length; letter++ {
 			char := labelArray[letter]
 
-			for rep := 0; rep < (len(labelArray) / test_length); rep++ {
+			for rep := 0; rep <= (len(labelArray) / test_length); rep++ {
+				if letter+(test_length*rep) >= len(labelArray) {
+					break
+				}
+
 				check_char := labelArray[letter+(test_length*rep)]
 				if char == "?" {
 					char = check_char
