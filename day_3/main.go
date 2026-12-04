@@ -116,12 +116,13 @@ func main() {
 	forest_row := make([]bool, 0)
 
 	for i := range input {
-		if input[i] == '\n' {
+		switch input[i] {
+		case '\n':
 			forest = append(forest, forest_row)
 			forest_row = make([]bool, 0)
-		} else if input[i] == '.' {
+		case '.':
 			forest_row = append(forest_row, false)
-		} else if input[i] == '#' {
+		case '#':
 			forest_row = append(forest_row, true)
 		}
 	}
