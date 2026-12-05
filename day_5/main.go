@@ -8,14 +8,10 @@ import (
 	"strings"
 )
 
-type Instruction struct {
-	Type string
-	A    int
-	B    int
-}
+type Button func(int) int
 
 // Parse the input for instructions as defined in the puzzle
-func populate_instructions() []Instruction {
+func populate_instructions() []Button {
 	input, ferr := os.ReadFile("./d5input.txt")
 	if ferr != nil {
 		panic(ferr)
@@ -29,9 +25,8 @@ func populate_instructions() []Instruction {
 		if collect_string == false {
 			if input[i] == '[' {
 				collect_string = true
-				inst_strings = append(inst_strings,"")
+				inst_strings = append(inst_strings, "")
 			}
-
 			continue
 		}
 
@@ -45,72 +40,44 @@ func populate_instructions() []Instruction {
 	}
 
 	// Doing nothing is always an option
-	inst_list := []Instruction{
-		Instruction{Type: "DoNothing"},
-	}
+	func_list := []Button{func(v int) int { return v }}
 
 	for i := range inst_strings {
 		if len(inst_strings[i]) == 1 {
-			val, ok := strconv.Atoi(string(inst_strings[i][0]))
-			if ok == nil {
-				inst_list = append(inst_list,Instruction{Type: "AppendRight", A: val})
-			}
-		}
-		if inst_strings[i] == "bksp" {
-			inst_list = append(inst_list,Instruction{Type: "Bksp"})
-		}
-		if inst_strings[i] == "oct" {
-			inst_list = append(inst_list,Instruction{Type: "Oct"})
-		}
-		if rune(inst_strings[i][0]) == '*' {
-			val, _ := strconv.Atoi(string(inst_strings[i][1]))
-			inst_list = append(inst_list,Instruction{Type: "Mult", A: val})
-		}
-		if rune(inst_strings[i][0]) == '/' {
-			val, _ := strconv.Atoi(string(inst_strings[i][1]))
-			inst_list = append(inst_list,Instruction{Type: "Div", A: val})
-		}
-		if strings.Contains(inst_strings[i],"->") {
-			valA, _ := strconv.Atoi(string(inst_strings[i][0]))
-			valB, _ := strconv.Atoi(string(inst_strings[i][3]))
-			inst_list = append(inst_list,Instruction{Type: "Replace", A: valA, B: valB})
+			A, _ := strconv.Atoi(string(inst_strings[i][0]))
+			func_list = append(func_list, func(v int) int { return (v * 10) + A })
+		} else if inst_strings[i] == "bksp" {
+			func_list = append(func_list, func(v int) int { return v / 10 })
+		} else if inst_strings[i] == "oct" {
+			func_list = append(func_list, func(v int) int {
+				r, _ := strconv.Atoi(strconv.FormatInt(int64(v), 8))
+				return r
+			})
+		} else if rune(inst_strings[i][0]) == '*' {
+			A, _ := strconv.Atoi(string(inst_strings[i][1]))
+			func_list = append(func_list, func(v int) int { return v * A })
+		} else if rune(inst_strings[i][0]) == '/' {
+			A, _ := strconv.Atoi(string(inst_strings[i][1]))
+			func_list = append(func_list, func(v int) int { return v / A })
+		} else if strings.Contains(inst_strings[i], "->") {
+			A, _ := strconv.Atoi(string(inst_strings[i][0]))
+			B, _ := strconv.Atoi(string(inst_strings[i][3]))
+			func_list = append(func_list, func(v int) int {
+				x := strings.ReplaceAll(strconv.Itoa(v), strconv.Itoa(A), strconv.Itoa(B))
+				r, _ := strconv.Atoi(x)
+				return r
+			})
 		}
 	}
 
-	return inst_list
+	return func_list
 }
 
-func run_instruction(input int, inst Instruction) int {
-	switch inst.Type {
-	case "AppendRight": // Multiply
-		return (input * 10) + inst.A
-	case "Mult": // Multiply
-		return input * inst.A
-	case "Div": // Divide
-		return input / inst.A
-	case "Replace":
-		inputstr := strconv.Itoa(input)
-		inputstr = strings.ReplaceAll(inputstr, strconv.Itoa(inst.A), strconv.Itoa(inst.B))
-		result, _ := strconv.Atoi(inputstr)
-		return result
-	case "Oct": // Convert to octal
-		octstr := strconv.FormatInt(int64(input), 8)
-		result, _ := strconv.Atoi(octstr)
-		return result
-	case "Bksp": // Remove rightmost digit (= int divide by 10)
-		return input / 10
-	case "DoNothing":
-		return input
-	}
-
-	return input
-}
-
-func test_all_instructions(inputs []int, instructions []Instruction) []int {
+func test_all_instructions(inputs []int, instructions []Button) []int {
 	outputs := make([]int, 0)
 	for i := range inputs {
 		for inst := range instructions {
-			output := run_instruction(inputs[i], instructions[inst])
+			output := instructions[inst](inputs[i])
 			if output > 9999 {
 				output = inputs[i]
 			}
