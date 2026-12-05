@@ -60,11 +60,8 @@ func populate_instructions() []Button {
 			A, _ := strconv.Atoi(string(inst_strings[i][1]))
 			func_list = append(func_list, func(v int) int { return v / A })
 		} else if strings.Contains(inst_strings[i], "->") {
-			A := string(inst_strings[i][0])
-			B := string(inst_strings[i][3])
 			func_list = append(func_list, func(v int) int {
-				x := strings.ReplaceAll(strconv.Itoa(v), A, B)
-				r, _ := strconv.Atoi(x)
+				r, _ := strconv.Atoi(strings.ReplaceAll(strconv.Itoa(v), string(inst_strings[i][0]), string(inst_strings[i][3])))
 				return r
 			})
 		}
