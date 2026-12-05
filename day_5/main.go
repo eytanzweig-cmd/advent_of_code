@@ -44,8 +44,7 @@ func populate_instructions() []Button {
 
 	for i := range inst_strings {
 		if len(inst_strings[i]) == 1 {
-			A, _ := strconv.Atoi(string(inst_strings[i][0]))
-			func_list = append(func_list, func(v int) int { return (v * 10) + A })
+			func_list = append(func_list, func(v int) int { return (v * 10) + int(inst_strings[i][0]-'0') })
 		} else if inst_strings[i] == "bksp" {
 			func_list = append(func_list, func(v int) int { return v / 10 })
 		} else if inst_strings[i] == "oct" {
@@ -54,11 +53,9 @@ func populate_instructions() []Button {
 				return r
 			})
 		} else if rune(inst_strings[i][0]) == '*' {
-			A, _ := strconv.Atoi(string(inst_strings[i][1]))
-			func_list = append(func_list, func(v int) int { return v * A })
+			func_list = append(func_list, func(v int) int { return v * int(inst_strings[i][1]-'0') })
 		} else if rune(inst_strings[i][0]) == '/' {
-			A, _ := strconv.Atoi(string(inst_strings[i][1]))
-			func_list = append(func_list, func(v int) int { return v / A })
+			func_list = append(func_list, func(v int) int { return v / int(inst_strings[i][1]-'0') })
 		} else if strings.Contains(inst_strings[i], "->") {
 			func_list = append(func_list, func(v int) int {
 				r, _ := strconv.Atoi(strings.ReplaceAll(strconv.Itoa(v), string(inst_strings[i][0]), string(inst_strings[i][3])))
