@@ -10,6 +10,12 @@ import (
 	"strings"
 )
 
+type Vector struct {
+	x int
+	y int
+}
+
+// Check if a value is in the grid
 func in_grid(val int, grid [][]int) bool {
 	for i := range grid {
 		if slices.Contains(grid[i], val) {
@@ -20,18 +26,20 @@ func in_grid(val int, grid [][]int) bool {
 	return false
 }
 
-func find_in_grid(val int, grid [][]int) (int, int) {
+// Return the coordinates of a value in the grid
+func find_in_grid(val int, grid [][]int) Vector {
 	for i := range grid {
 		for j := range grid {
 			if grid[i][j] == val {
-				return j, i
+				return Vector{j, i}
 			}
 		}
 	}
 
-	return -1, -1
+	return Vector{-1, -1}
 }
 
+// Flip the grip (on the x axis)
 func flip_grid(grid [][]int) [][]int {
 	new_grid := make([][]int, len(grid))
 	for i := range grid {
@@ -44,6 +52,7 @@ func flip_grid(grid [][]int) [][]int {
 	return new_grid
 }
 
+// Rotate the grid (clockwise)
 func rotate_grid(grid [][]int) [][]int {
 	new_grid := make([][]int, len(grid))
 	for i := range new_grid {
@@ -70,6 +79,7 @@ func main() {
 		panic(scanner.Err())
 	}
 
+	// A map of all the connections
 	light_list := make(map[int][]int, 0)
 
 	for scanner.Scan() {
@@ -77,15 +87,17 @@ func main() {
 		split_line := strings.Split(line, "-")
 		split_connections := strings.Split(split_line[1], ",")
 
-		split_con_int := make([]int, 0)
+		// convet the light# to int
+		light, _ := strconv.Atoi(split_line[0])
+
+		// convert connections to ints
+		connections_int := make([]int, 0)
 		for i := range split_connections {
 			con_int, _ := strconv.Atoi(split_connections[i])
-			split_con_int = append(split_con_int, con_int)
+			connections_int = append(connections_int, con_int)
 		}
 
-		light, _ := strconv.Atoi(split_line[0])
-		light_list[light] = split_con_int
-
+		light_list[light] = connections_int
 	}
 
 	// Make all connections symmetrical
@@ -98,7 +110,6 @@ func main() {
 	}
 
 	// Find a corner
-
 	corner := 0
 	for light := range light_list {
 		if len(light_list[light]) == 2 {
@@ -156,36 +167,41 @@ func main() {
 	}
 
 	// Part 2 coords
-	p1x, p1y := 47, 30
-	p2x, p2y := 29, 59
-	p3x, p3y := 56, 35
+	p1 := Vector{x: 47, y: 30}
+	p2 := Vector{x: 29, y: 59}
+	p3 := Vector{x: 56, y: 35}
 
-	x, y := 0, 0
+	p2026 := Vector{x: 0, y: 0}
 
 	for i := 1; ; i++ {
-		g1x, g1y := find_in_grid(1, grid)
-		g2x, g2y := find_in_grid(2, grid)
-		g3x, g3y := find_in_grid(3, grid)
+		// Find the points in the grid
+		g1 := find_in_grid(1, grid)
+		g2 := find_in_grid(2, grid)
+		g3 := find_in_grid(3, grid)
 
-		d1x, d1y := p1x-g1x, p1y-g1y
-		d2x, d2y := p2x-g2x, p2y-g2y
-		d3x, d3y := p3x-g3x, p3y-g3y
+		// The distance from where the points should be and where they are
+		d1 := Vector{p1.x - g1.x, p1.y - g1.y}
+		d2 := Vector{p2.x - g2.x, p2.y - g2.y}
+		d3 := Vector{p3.x - g3.x, p3.y - g3.y}
 
-		// Check if it's the correct orientation
-		if d1x == d2x && d2x == d3x && d1y == d2y && d2y == d3y {
-			x, y = find_in_grid(2026, grid)
-			x += d1x
-			y += d1y
+		// If the distances are the same for all three points, we found the correct orientation
+		if d1 == d2 && d2 == d3 {
+			p2026 = find_in_grid(2026, grid)
+			p2026.x += d1.x
+			p2026.y += d1.y
 			break
 		}
 		// After 3 rotations flip the grip
-		if i%4 == 0 {
+		if i == 4 {
 			grid = flip_grid(grid)
 		}
 		grid = rotate_grid(grid)
 
+		if i == 8 {
+			panic("No correct orientation found")
+		}
 	}
 
 	fmt.Println("Part 1:", grid[grid_size/2][grid_size/2])
-	fmt.Println(fmt.Sprintf("Part 2: %d,%d", x, y))
+	fmt.Printf("Part 2: %d,%d\n", p2026.x, p2026.y)
 }
