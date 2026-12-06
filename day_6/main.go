@@ -10,7 +10,6 @@ import (
 	"strings"
 )
 
-
 func in_grid(val int, grid [][]int) bool {
 	for i := range grid {
 		if slices.Contains(grid[i], val) {
@@ -21,17 +20,16 @@ func in_grid(val int, grid [][]int) bool {
 	return false
 }
 
-
 func find_in_grid(val int, grid [][]int) (int, int) {
 	for i := range grid {
 		for j := range grid {
-		 	if grid[i][j] == val {
-				return j,i
+			if grid[i][j] == val {
+				return j, i
 			}
 		}
 	}
 
-	return -1,-1
+	return -1, -1
 }
 
 func flip_grid(grid [][]int) [][]int {
@@ -93,14 +91,13 @@ func main() {
 	// Make all connections symmetrical
 	for light, connections := range light_list {
 		for i := range connections {
-			if !slices.Contains(light_list[connections[i]],light) {
-				light_list[connections[i]] = append(light_list[connections[i]],light)
+			if !slices.Contains(light_list[connections[i]], light) {
+				light_list[connections[i]] = append(light_list[connections[i]], light)
 			}
 		}
 	}
 
 	// Find a corner
-
 
 	corner := 0
 	for light := range light_list {
@@ -117,17 +114,12 @@ func main() {
 	row[0] = corner
 
 	// Top row
-	for x:=1;x < grid_size;x++ {
-		found := false
+	for x := 1; x < grid_size; x++ {
 		prev_connections := light_list[row[x-1]]
-		for i:=0; i < len(prev_connections); i++ {
-			if len(light_list[prev_connections[i]]) < 4 && !slices.Contains(row, prev_connections[i])  {
+		for i := range prev_connections {
+			if len(light_list[prev_connections[i]]) < 4 && !slices.Contains(row, prev_connections[i]) {
 				row[x] = prev_connections[i]
-				found = true
-				break;
-			}
-			if found {
-				continue
+				break
 			}
 		}
 	}
@@ -135,31 +127,27 @@ func main() {
 	grid[0] = row
 
 	// All other rows
-	for y:=1;y < grid_size;y++ {
+	for y := 1; y < grid_size; y++ {
 		row = make([]int, grid_size)
-		// Find first cell
+		// Find first cell - it's the only cell connected to the first cell in the previous row that hasn't been used yet
 		above_connections := light_list[grid[y-1][0]]
-		for i:=0; i < len(above_connections); i++ {
+		for i := range above_connections {
 			new_light := above_connections[i]
 			if !in_grid(new_light, grid) {
 				row[0] = new_light
-				break;
+				break
 			}
 		}
 
-		for x:=1;x < grid_size;x++ {
-			found := false
+		// For the rest of the cells, it's the only cell that's connected to both the previous cell and the cell above.
+		for x := 1; x < grid_size; x++ {
 			above_connections := light_list[grid[y-1][x]]
 			prev_connections := light_list[row[x-1]]
-			for i:=0; i < len(prev_connections); i++ {
+			for i := range prev_connections {
 				new_light := prev_connections[i]
 				if slices.Contains(above_connections, new_light) && !in_grid(new_light, grid) {
 					row[x] = new_light
-					found = true
-					break;
-				}
-				if found {
-					continue
+					break
 				}
 			}
 		}
@@ -168,35 +156,30 @@ func main() {
 	}
 
 	// Part 2 coords
-	p1x := 47
-	p1y := 30
-	p2x := 29
-	p2y := 59
-	p3x := 56
-	p3y := 35
+	p1x, p1y := 47, 30
+	p2x, p2y := 29, 59
+	p3x, p3y := 56, 35
 
-	x := 0
-	y := 0
+	x, y := 0, 0
 
-	for i:=1;;i++{
+	for i := 1; ; i++ {
 		g1x, g1y := find_in_grid(1, grid)
 		g2x, g2y := find_in_grid(2, grid)
 		g3x, g3y := find_in_grid(3, grid)
 
-		d1x := p1x-g1x
-		d1y := p1y-g1y
-		d2x := p2x-g2x
-		d2y := p2y-g2y
-		d3x := p3x-g3x
-		d3y := p3y-g3y
+		d1x, d1y := p1x-g1x, p1y-g1y
+		d2x, d2y := p2x-g2x, p2y-g2y
+		d3x, d3y := p3x-g3x, p3y-g3y
 
+		// Check if it's the correct orientation
 		if d1x == d2x && d2x == d3x && d1y == d2y && d2y == d3y {
-			x,y = find_in_grid(2026, grid)
+			x, y = find_in_grid(2026, grid)
 			x += d1x
 			y += d1y
-			break;
+			break
 		}
-		if i % 4 == 0 {
+		// After 3 rotations flip the grip
+		if i%4 == 0 {
 			grid = flip_grid(grid)
 		}
 		grid = rotate_grid(grid)
@@ -204,5 +187,5 @@ func main() {
 	}
 
 	fmt.Println("Part 1:", grid[grid_size/2][grid_size/2])
-	fmt.Println("Part 2:", x,y)
+	fmt.Println(fmt.Sprintf("Part 2: %d,%d", x, y))
 }
