@@ -121,6 +121,36 @@ func simplify_b(nodeList map[string][]LocNode, knownNodes map[string]Vector) (ma
 	return knownNodes, count
 }
 
+func chain_f(nodeList map[string][]LocNode) map[string][]LocNode {
+	for nodeA, nodes := range nodeList {
+		for i := range nodes {
+			if nodes[i].op != "f" {
+				continue
+			}
+			nodeB := nodes[i].location1
+			continuations := nodeList[nodeB]
+			for j := range continuations {
+				if continuations[j].op != "f" {
+					continue
+				}
+				if continuations[j].location1 == nodeA {
+					continue
+				}
+				new_x := nodes[i].vec.x + continuations[j].vec.x
+				new_y := nodes[i].vec.y + continuations[j].vec.y
+
+				coords := Vector{x: new_x, y: new_y}
+				new_node := LocNode{op: continuations[j].op, location1: continuations[j].location1, vec: coords}
+				if !slices.Contains(nodeList[nodeA], new_node) {
+					nodeList[nodeA] = append(nodeList[nodeA], new_node)
+				}
+			}
+		}
+	}
+	return nodeList
+}
+
+
 func clean_node_list(nodeList map[string][]LocNode, knownNodes map[string]Vector) map[string][]LocNode {
 	// Clean anything already known
 	for node, _ := range nodeList {
@@ -190,17 +220,6 @@ func main() {
 		locList[node_name] = append(locList[node_name], new_node)
 	}
 
-	total := 0
-	count_b, count_f := 0, 0
-	for {
-		knownNodes, count_b = simplify_b(locList, knownNodes)
-		knownNodes, count_f = simplify_f(locList, knownNodes)
-		locList = clean_node_list(locList, knownNodes)
-		if count_b+count_f == 0 {
-			break
-		}
-		total += count_b + count_f
-	}
 
 	for k, v := range locList {
 		for i := range v {
@@ -210,10 +229,27 @@ func main() {
 				new_y := v[i].vec.y * -1
 				coords := Vector{x: new_x, y: new_y}
 				rev_node := LocNode{op: operation, location1: k, vec: coords}
-				locList[v[i].location1] = append(locList[v[i].location1], rev_node)
+				if !slices.Contains(locList[v[i].location1], rev_node) {
+					locList[v[i].location1] = append(locList[v[i].location1], rev_node)
+				}
 			}
 		}
 	}
+
+	total := 0
+	count_b, count_f := 0, 0
+	for {
+		locList = chain_f(locList)
+		knownNodes, count_b = simplify_b(locList, knownNodes)
+		knownNodes, count_f = simplify_f(locList, knownNodes)
+		locList = clean_node_list(locList, knownNodes)
+		if count_b+count_f == 0 {
+			break
+		}
+		total += count_b + count_f
+	}
+
+	fmt.Println(knownNodes)
 
 	shovel, knownNodes, _ := resolve_location("SHOVEL", locList, knownNodes, make([]string, 0))
 	fmt.Printf("Part 1: %d,%d\n", shovel.x, shovel.y)
