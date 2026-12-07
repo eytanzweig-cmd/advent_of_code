@@ -121,7 +121,8 @@ func simplify_b(nodeList map[string][]LocNode, knownNodes map[string]Vector) (ma
 	return knownNodes, count
 }
 
-func chain_f(nodeList map[string][]LocNode) map[string][]LocNode {
+func chain_f(nodeList map[string][]LocNode) (map[string][]LocNode, int) {
+	count := 0
 	for nodeA, nodes := range nodeList {
 		for i := range nodes {
 			if nodes[i].op != "f" {
@@ -143,11 +144,12 @@ func chain_f(nodeList map[string][]LocNode) map[string][]LocNode {
 				new_node := LocNode{op: continuations[j].op, location1: continuations[j].location1, vec: coords}
 				if !slices.Contains(nodeList[nodeA], new_node) {
 					nodeList[nodeA] = append(nodeList[nodeA], new_node)
+					count += 1
 				}
 			}
 		}
 	}
-	return nodeList
+	return nodeList, count
 }
 
 
@@ -164,7 +166,7 @@ func clean_node_list(nodeList map[string][]LocNode, knownNodes map[string]Vector
 }
 
 func main() {
-	file, ferr := os.Open("./d7input.txt")
+	file, ferr := os.Open("./test.txt")
 	if ferr != nil {
 		panic(ferr)
 	}
@@ -220,7 +222,6 @@ func main() {
 		locList[node_name] = append(locList[node_name], new_node)
 	}
 
-
 	for k, v := range locList {
 		for i := range v {
 			operation := v[i].op
@@ -237,23 +238,22 @@ func main() {
 	}
 
 	total := 0
-	count_b, count_f := 0, 0
+	count_b, count_f, count_c := 0,0,0
 	for {
-		locList = chain_f(locList)
+		locList, count_c = chain_f(locList)
 		knownNodes, count_b = simplify_b(locList, knownNodes)
 		knownNodes, count_f = simplify_f(locList, knownNodes)
 		locList = clean_node_list(locList, knownNodes)
-		if count_b+count_f == 0 {
+		total += count_b + count_f + count_c
+		if count_b+count_f+count_c == 0 {
 			break
 		}
-		total += count_b + count_f
 	}
 
-	fmt.Println(knownNodes)
-
-	shovel, knownNodes, _ := resolve_location("SHOVEL", locList, knownNodes, make([]string, 0))
-	fmt.Printf("Part 1: %d,%d\n", shovel.x, shovel.y)
+//	shovel, knownNodes, _ := resolve_location("SHOVEL", locList, knownNodes, make([]string, 0))
+//	fmt.Printf("Part 1: %d,%d\n", shovel.x, shovel.y)
 
 	bigX, knownNodes, _ := resolve_location("X", locList, knownNodes, make([]string, 0))
 	fmt.Printf("Part 2: %d,%d\n", bigX.x, bigX.y)
+
 }
